@@ -4,10 +4,9 @@ import com.campestre.backend.model.Aliado;
 import com.campestre.backend.model.AliadoProducto;
 import com.campestre.backend.model.Menu;
 import com.campestre.backend.model.Sede;
-import com.campestre.backend.repository.AliadoProductoRepository;
-import com.campestre.backend.repository.AliadoRepository;
-import com.campestre.backend.repository.MenuRepository;
-import com.campestre.backend.repository.SedeRepository;
+import com.campestre.backend.service.AliadoService;
+import com.campestre.backend.service.MenuService;
+import com.campestre.backend.service.SedeService;
 import com.campestre.backend.dto.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,135 +15,97 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
 public class AdminController {
-    private final SedeRepository sedeRepo;
-    private final MenuRepository menuRepo;
-    private final AliadoRepository aliadoRepo;
-    private final AliadoProductoRepository productoRepo;
+   private final SedeService sedeService;
+    private final MenuService menuService;
+    private final AliadoService aliadoService;
 
     @GetMapping("/sedes")
     public ResponseEntity<List<Sede>> listarTodasSedes() {
-        return ResponseEntity.ok(sedeRepo.findAll());
+        return ResponseEntity.ok(sedeService.listarTodas());
     }
 
     @PostMapping("/sedes")
-    public ResponseEntity<?> crearSede(@Valid @RequestBody SedeRequest req) {
-        if (sedeRepo.existsByNombreIgnoreCase(req.nombre())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", "Ya existe una sede con ese nombre"));
-        }
-        Sede sede = Sede.builder()
-                .nombre(req.nombre())
-                .direccion(req.direccion())
-                .horario(req.horario())
-                .activo(req.activo() != null ? req.activo() : true)
-                .build();
-        return ResponseEntity.status(HttpStatus.CREATED).body(sedeRepo.save(sede));
+    public ResponseEntity<Sede> crearSede(@Valid @RequestBody SedeRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(sedeService.crear(req));
     }
 
     @PutMapping("/sedes/{id}")
-    public ResponseEntity<?> actualizarSede(@PathVariable UUID id, @Valid @RequestBody SedeRequest req) {
-        return sedeRepo.findById(id).map(sede -> {
-            sede.setNombre(req.nombre());
-            sede.setDireccion(req.direccion());
-            sede.setHorario(req.horario());
-            if (req.activo() != null) sede.setActivo(req.activo());
-            return ResponseEntity.ok(sedeRepo.save(sede));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<Sede> actualizarSede(@PathVariable UUID id, @Valid @RequestBody SedeRequest req) {
+        return ResponseEntity.ok(sedeService.actualizar(id, req));
     }
 
     @DeleteMapping("/sedes/{id}")
-    public ResponseEntity<?> eliminarSede(@PathVariable UUID id) {
-        if (!sedeRepo.existsById(id)) return ResponseEntity.notFound().build();
-        sedeRepo.deleteById(id);
+    public ResponseEntity<Void> eliminarSede(@PathVariable UUID id) {
+        sedeService.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/sedes/{sedeId}/menu")
+    public ResponseEntity<List<Menu>> listarMenuPorSede(@PathVariable UUID sedeId) {
+        return ResponseEntity.ok(menuService.listarPorSede(sedeId));
     }
 
     @PostMapping("/menu")
-    public ResponseEntity<?> crearPlato(@Valid @RequestBody MenuRequest req) {
-        Sede sede = sedeRepo.findById(req.sedeId()).orElse(null);
-        if (sede == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Sede no encontrada"));
-        }
+    public ResponseEntity<Menu> crearPlato(@Valid @RequestBody MenuRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(menuService.crear(req));
+    }
 
-        Menu item = Menu.builder()
-                .sede(sede)
-                .nombre(req.nombre())
-                .descripcion(req.descripcion())
-                .precio(req.precio())
-                .imagenUrl(req.imagenUrl())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(menuRepo.save(item));
+    @PutMapping("/menu/{id}")
+    public ResponseEntity<Menu> actualizarPlato(@PathVariable UUID id, @Valid @RequestBody MenuRequest req) {
+        return ResponseEntity.ok(menuService.actualizar(id, req));
     }
 
     @DeleteMapping("/menu/{id}")
-    public ResponseEntity<?> eliminarPlato(@PathVariable UUID id) {
-        if (!menuRepo.existsById(id)) return ResponseEntity.notFound().build();
-        menuRepo.deleteById(id);
+    public ResponseEntity<Void> eliminarPlato(@PathVariable UUID id) {
+        menuService.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/sedes/{sedeId}/aliados")
+    public ResponseEntity<List<Aliado>> listarAliadosPorSede(@PathVariable UUID sedeId) {
+        return ResponseEntity.ok(aliadoService.listarTodosPorSede(sedeId));
     }
 
     @PostMapping("/aliados")
-    public ResponseEntity<?> crearAliado(@Valid @RequestBody AliadoRequest req) {
-        Sede sede = sedeRepo.findById(req.sedeId()).orElse(null);
-        if (sede == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Sede no encontrada"));
-        }
+    public ResponseEntity<Aliado> crearAliado(@Valid @RequestBody AliadoRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(aliadoService.crear(req));
+    }
 
-        Aliado aliado = Aliado.builder()
-                .sede(sede)
-                .nombre(req.nombre())
-                .tipo(req.tipo())
-                .tieneMenu(req.tieneMenu() != null ? req.tieneMenu() : false)
-                .descripcion(req.descripcion())
-                .fechaHorario(req.fechaHorario())
-                .imagenUrl(req.imagenUrl())
-                .activo(req.activo() != null ? req.activo() : true)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(aliadoRepo.save(aliado));
+    @PutMapping("/aliados/{id}")
+    public ResponseEntity<Aliado> actualizarAliado(@PathVariable UUID id, @Valid @RequestBody AliadoRequest req) {
+        return ResponseEntity.ok(aliadoService.actualizar(id, req));
     }
 
     @DeleteMapping("/aliados/{id}")
-    public ResponseEntity<?> eliminarAliado(@PathVariable UUID id) {
-        if (!aliadoRepo.existsById(id)) return ResponseEntity.notFound().build();
-        aliadoRepo.deleteById(id);
+    public ResponseEntity<Void> eliminarAliado(@PathVariable UUID id) {
+        aliadoService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/aliados/{aliadoId}/productos")
+    public ResponseEntity<List<AliadoProducto>> listarProductosAliado(@PathVariable UUID aliadoId) {
+        return ResponseEntity.ok(aliadoService.listarProductos(aliadoId));
+    }
+
     @PostMapping("/aliados/productos")
-    public ResponseEntity<?> crearProductoAliado(@Valid @RequestBody AliadoProductoRequest req) {
-        Aliado aliado = aliadoRepo.findById(req.aliadoId()).orElse(null);
-        if (aliado == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Aliado no encontrado"));
-        }
-        if (!Boolean.TRUE.equals(aliado.getTieneMenu())) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Este aliado no tiene menú habilitado"));
-        }
+    public ResponseEntity<AliadoProducto> crearProductoAliado(@Valid @RequestBody AliadoProductoRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(aliadoService.crearProducto(req));
+    }
 
-        AliadoProducto prod = AliadoProducto.builder()
-                .aliado(aliado)
-                .nombre(req.nombre())
-                .descripcion(req.descripcion())
-                .precio(req.precio())
-                .imagenUrl(req.imagenUrl())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(productoRepo.save(prod));
+    @PutMapping("/aliados/productos/{id}")
+    public ResponseEntity<AliadoProducto> actualizarProductoAliado(@PathVariable UUID id, @Valid @RequestBody AliadoProductoRequest req) {
+        return ResponseEntity.ok(aliadoService.actualizarProducto(id, req));
     }
 
     @DeleteMapping("/aliados/productos/{id}")
-    public ResponseEntity<?> eliminarProductoAliado(@PathVariable UUID id) {
-        if (!productoRepo.existsById(id)) return ResponseEntity.notFound().build();
-        productoRepo.deleteById(id);
+    public ResponseEntity<Void> eliminarProductoAliado(@PathVariable UUID id) {
+        aliadoService.eliminarProducto(id);
         return ResponseEntity.noContent().build();
     }
 }
