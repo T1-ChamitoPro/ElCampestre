@@ -4,6 +4,7 @@ import com.campestre.backend.model.Aliado;
 import com.campestre.backend.model.AliadoProducto;
 import com.campestre.backend.model.Menu;
 import com.campestre.backend.model.Sede;
+import com.campestre.backend.service.AdminPerfilService;
 import com.campestre.backend.service.AliadoService;
 import com.campestre.backend.service.MenuService;
 import com.campestre.backend.service.SedeService;
@@ -21,9 +22,11 @@ import java.util.UUID;
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
 public class AdminController {
-   private final SedeService sedeService;
+    private final SedeService sedeService;
     private final MenuService menuService;
     private final AliadoService aliadoService;
+    private final AdminPerfilService adminPerfilService;
+
 
     @GetMapping("/sedes")
     public ResponseEntity<List<Sede>> listarTodasSedes() {
@@ -107,5 +110,19 @@ public class AdminController {
     public ResponseEntity<Void> eliminarProductoAliado(@PathVariable UUID id) {
         aliadoService.eliminarProducto(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<AdminPerfilResponse> obtenerPerfil(
+            org.springframework.security.core.Authentication authentication) {
+        return ResponseEntity.ok(adminPerfilService.obtenerPerfil(authentication.getName()));
+    }
+
+    @PutMapping("/password")
+    public ResponseEntity<java.util.Map<String, String>> cambiarPassword(
+            org.springframework.security.core.Authentication authentication,
+            @Valid @RequestBody CambiarPasswordRequest req) {
+        adminPerfilService.cambiarPassword(authentication.getName(), req);
+        return ResponseEntity.ok(java.util.Map.of("mensaje", "Contraseña actualizada correctamente"));
     }
 }
