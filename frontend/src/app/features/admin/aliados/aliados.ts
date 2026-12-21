@@ -25,11 +25,14 @@ export class Aliados implements OnInit {
   cargandoProductos = signal(false);
   guardandoAliado = signal(false);
   guardandoProducto = signal(false);
+  subiendoImagenProducto = signal(false);
+  arrastrandoProducto = signal(false);
 
   editandoAliadoId = signal<string | null>(null);
   editandoProductoId = signal<string | null>(null);
   mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
-
+  productoSeleccionado = signal<any | null>(null);
+  
   aliadoForm = this.fb.nonNullable.group({
     sedeId: ['', [Validators.required]],
     nombre: ['', [Validators.required]],
@@ -255,4 +258,70 @@ export class Aliados implements OnInit {
     this.mensaje.set({ tipo, texto });
     setTimeout(() => this.mensaje.set(null), 3500);
   }
+
+  onDragOverProducto(event: DragEvent): void {
+    event.preventDefault();
+    this.arrastrandoProducto.set(true);
+  }
+
+  onDragLeaveProducto(event: DragEvent): void {
+    event.preventDefault();
+    this.arrastrandoProducto.set(false);
+  }
+
+  onDropProducto(event: DragEvent): void {
+    event.preventDefault();
+    this.arrastrandoProducto.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      this.procesarImagenProducto(file);
+    }
+  }
+
+  onFileSelectedProducto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) {
+      this.procesarImagenProducto(file);
+    }
+    input.value = '';
+  }
+
+  quitarImagenProducto(): void {
+    this.productoForm.patchValue({ imagenUrl: '' });
+  }
+
+  private procesarImagenProducto(file: File): void {
+    if (!file.type.startsWith('image/')) {
+      this.mostrarMensaje('error', 'Solo se permiten archivos de imagen.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.mostrarMensaje('error', 'La imagen supera el máximo de 5 MB.');
+      return;
+    }
+
+    this.subiendoImagenProducto.set(true);
+    this.adminService.subirImagen(file).subscribe({
+      next: (res) => {
+        this.productoForm.patchValue({ imagenUrl: res.url });
+        this.subiendoImagenProducto.set(false);
+        this.mostrarMensaje('ok', 'Imagen del producto subida correctamente.');
+      },
+      error: (err) => {
+        this.subiendoImagenProducto.set(false);
+        this.mostrarMensaje('error', err.error?.error || 'Error al subir la imagen.');
+      }
+    });
+  }
+
+  verDetalleProducto(prod: any): void {
+    this.productoSeleccionado.set(prod);
+  }
+
+  cerrarDetalleProducto(): void {
+    this.productoSeleccionado.set(null);
+  }
+
 }
