@@ -103,21 +103,63 @@
           ></textarea>
         </div>
 
+        <!-- Zona de arrastrar y soltar imagen -->
         <div class="field">
-          <label for="imagenUrl">URL de la imagen</label>
-          <input
-            id="imagenUrl"
-            type="url"
-            formControlName="imagenUrl"
-            placeholder="https://..."
-          />
+          <label>Imagen del plato</label>
+
+          <div
+            class="dropzone"
+            [class.dragging]="arrastrando()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+            (click)="fileInput.click()"
+          >
+            <input
+              #fileInput
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+              (change)="onFileSelected($event)"
+            />
+
+            @if (subiendoImagen()) {
+              <span class="spinner dark" aria-hidden="true"></span>
+              <p>Subiendo imagen...</p>
+            } @else if (form.controls.imagenUrl.value) {
+              <div class="dropzone-preview">
+                <img [src]="form.controls.imagenUrl.value" alt="Vista previa" />
+                <button
+                  type="button"
+                  class="btn-remove-img"
+                  (click)="$event.stopPropagation(); quitarImagen()"
+                  title="Quitar imagen"
+                >
+                  ×
+                </button>
+              </div>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <p>Arrastra una imagen aquí</p>
+              <small>o haz clic para elegirla (JPG, PNG o WebP · máx. 5 MB)</small>
+            }
+          </div>
         </div>
 
         <div class="actions">
-          <button type="submit" class="btn-primary" [disabled]="guardando() || sedes().length === 0">
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="guardando() || subiendoImagen() || sedes().length === 0"
+          >
             @if (guardando()) {
               <span class="spinner" aria-hidden="true"></span>
               Guardando...
+            } @else if (subiendoImagen()) {
+              <span class="spinner" aria-hidden="true"></span>
+              Subiendo imagen...
             } @else {
               {{ editandoId() ? 'Actualizar plato' : 'Agregar plato' }}
             }
@@ -186,6 +228,7 @@
     </section>
   </div>
 
+  <!-- Modal de detalle del plato -->
   @if (platoSeleccionado(); as plato) {
     <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-plato-titulo">
       <div class="modal-card detail-modal">

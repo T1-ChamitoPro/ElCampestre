@@ -25,6 +25,9 @@ export class Menu implements OnInit {
   editandoId = signal<string | null>(null);
   mensaje = signal<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
 
+  subiendoImagen = signal(false);
+  arrastrando = signal(false);
+
   form = this.fb.nonNullable.group({
     sedeId: ['', [Validators.required]],
     nombre: ['', [Validators.required]],
@@ -78,6 +81,38 @@ export class Menu implements OnInit {
 
   cerrarDetalle(): void {
     this.platoSeleccionado.set(null);
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.arrastrando.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.arrastrando.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.arrastrando.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      this.procesarImagen(file);
+    }
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) {
+      this.procesarImagen(file);
+    }
+    input.value = '';
+  }
+
+  quitarImagen(): void {
+    this.form.patchValue({ imagenUrl: '' });
   }
 
   guardar(): void {
@@ -148,5 +183,30 @@ export class Menu implements OnInit {
   private mostrarMensaje(tipo: 'ok' | 'error', texto: string): void {
     this.mensaje.set({ tipo, texto });
     setTimeout(() => this.mensaje.set(null), 3500);
+  }
+
+  private procesarImagen(file: File): void {
+    if (!file.type.startsWith('image/')) {
+      this.mostrarMensaje('error', 'Solo se permiten archivos de imagen.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.mostrarMensaje('error', 'La imagen supera el máximo de 5 MB.');
+      return;
+    }
+
+    this.subiendoImagen.set(true);
+    this.adminService.subirImagen(file).subscribe({
+      next: (res) => {
+        this.form.patchValue({ imagenUrl: res.url });
+        this.subiendoImagen.set(false);
+        this.mostrarMensaje('ok', 'Imagen subida correctamente.');
+      },
+      error: (err) => {
+        this.subiendoImagen.set(false);
+        this.mostrarMensaje('error', err.error?.error || 'Error al subir la imagen.');
+      }
+    });
   }
 }

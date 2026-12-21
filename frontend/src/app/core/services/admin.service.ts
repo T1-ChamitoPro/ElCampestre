@@ -90,4 +90,11 @@ export class AdminService {
   cambiarPassword(req: CambiarPasswordRequest): Observable<{ mensaje: string }> {
     return this.http.put<{ mensaje: string }>(`${this.apiUrl}/password`, req);
   }
+
+  subirImagen(file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return this.http.post<{ url: string }>(`${this.apiUrl}/upload`, formData);
+}
+
 }
