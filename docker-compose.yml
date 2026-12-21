@@ -50,6 +50,7 @@ services:
 volumes:
   postgres_data:
   maven_cache:
+  - ./uploads:/app/uploads
 
 networks:
   restaurante-net:
