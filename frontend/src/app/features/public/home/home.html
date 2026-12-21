@@ -1,1 +1,308 @@
-<p>home works!</p>
+<div class="public-page" [class.tema-bar]="esTemaBar()" [class.tema-rio]="sedeActiva() && !esTemaBar()">
+  @if (!sedeActiva()) {
+    <!-- Pantalla dividida editorial de selección de sede -->
+    <section class="split-landing">
+      <!-- Título central flotante sin tarjeta -->
+      <div class="split-center-title">
+        <span class="brand-eyebrow-center">El Campestre</span>
+        <h1>Elige tu sede</h1>
+      </div>
+
+      @if (cargandoSedes()) {
+        <div class="split-state">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Cargando sedes...</span>
+        </div>
+      } @else if (sedes().length === 0) {
+        <div class="split-state">
+          <p>En este momento no hay sedes activas.</p>
+        </div>
+      } @else {
+        @for (sede of sedes(); track sede.id) {
+          @let esBar = sede.nombre.toLowerCase().includes('bar');
+          <button
+            type="button"
+            class="split-half"
+            [class.half-bar]="esBar"
+            [class.half-rio]="!esBar"
+            (click)="elegirSede(sede)"
+          >
+            <!-- Foto de fondo opaca -->
+            <img
+              class="split-bg-photo"
+              [src]="esBar ? '/images/sede-bar.jpg' : '/images/sede-rio.jpg'"
+              [alt]="sede.nombre"
+            />
+            <div class="split-overlay"></div>
+
+            <!-- Contenido libre anclado en esquinas opuestas -->
+            <div class="split-content">
+              <span class="split-tag">
+                {{ esBar ? 'Bar & Entretenimiento' : 'Restaurante Campestre' }}
+              </span>
+
+              <h2 class="split-title">
+                @if (esBar) {
+                  <span class="title-base">Campestre</span>
+                  <span class="title-highlight">Bar</span>
+                } @else {
+                  <span class="title-base">Campestre del</span>
+                  <span class="title-highlight">Río</span>
+                }
+              </h2>
+
+              <span class="split-cta">
+                <span class="cta-text">Explorar sede</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+          </button>
+        }
+      }
+
+      <!-- Enlace discreto al admin -->
+      <a routerLink="/login" class="split-admin-link">Acceso administrativo</a>
+    </section>
+
+  } @else {
+    <!-- Vista editorial de la sede seleccionada -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <span class="brand-eyebrow">El Campestre</span>
+          <h1 class="header-sede-title">
+            @if (esTemaBar()) {
+              <span>Campestre</span> <span class="header-accent">Bar</span>
+            } @else {
+              <span>Campestre del</span> <span class="header-accent">Río</span>
+            }
+          </h1>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-editorial-link" (click)="cambiarSede()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Cambiar sede
+          </button>
+          <a routerLink="/login" class="btn-editorial-admin">Admin</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="editorial-main">
+      <!-- Hero minimalista de la sede -->
+      <section class="sede-hero">
+        <span class="hero-tag">
+          {{ esTemaBar() ? 'Bar & Entretenimiento' : 'Restaurante Campestre' }}
+        </span>
+        <h2 class="hero-heading">
+          {{ esTemaBar() ? 'Noches de sabor, música y carácter' : 'Cocina natural junto al río' }}
+        </h2>
+        <div class="hero-divider"></div>
+      </section>
+
+      @if (cargandoContenido()) {
+        <div class="editorial-state">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Preparando la carta...</span>
+        </div>
+      } @else {
+        <!-- Sección Menú (Diseño tipo carta sin cajas) -->
+        <section class="editorial-section">
+          <div class="section-header-editorial">
+            <span class="section-index">01</span>
+            <div>
+              <h2>Nuestra Carta</h2>
+              <p>Selecciona cualquier plato para conocer sus detalles y fotografía.</p>
+            </div>
+          </div>
+
+          @if (platos().length === 0) {
+            <div class="editorial-state compact">
+              <p>Pronto publicaremos los platos de esta sede.</p>
+            </div>
+          } @else {
+            <div class="menu-list-editorial">
+              @for (plato of platos(); track plato.id) {
+                <article class="menu-row-editorial" (click)="verPlato(plato)">
+                  <div class="menu-thumb">
+                    @if (plato.imagenUrl) {
+                      <img [src]="plato.imagenUrl" [alt]="plato.nombre" loading="lazy" />
+                    } @else {
+                      <span class="thumb-empty">Sin foto</span>
+                    }
+                  </div>
+
+                  <div class="menu-info">
+                    <div class="menu-title-line">
+                      <h3>{{ plato.nombre }}</h3>
+                      <span class="menu-price">${{ plato.precio | number:'1.0-2' }}</span>
+                    </div>
+                    <p class="menu-desc">
+                      {{ plato.descripcion || 'Haz clic para ver los detalles de este plato.' }}
+                    </p>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Sección Aliados (Galería abierta sin tarjetas blancas) -->
+        <section class="editorial-section">
+          <div class="section-header-editorial">
+            <span class="section-index">02</span>
+            <div>
+              <h2>Aliados & Entretenimiento</h2>
+              <p>Espacios y experiencias que acompañan tu visita en {{ sedeActiva()?.nombre }}.</p>
+            </div>
+          </div>
+
+          @if (aliados().length === 0) {
+            <div class="editorial-state compact">
+              <p>No hay aliados registrados para esta sede por el momento.</p>
+            </div>
+          } @else {
+            <div class="aliados-grid-editorial">
+              @for (aliado of aliados(); track aliado.id) {
+                <article class="aliado-item-editorial">
+                  <div class="aliado-media">
+                    @if (aliado.imagenUrl) {
+                      <img [src]="aliado.imagenUrl" [alt]="aliado.nombre" loading="lazy" />
+                    } @else {
+                      <div class="aliado-placeholder">
+                        <span>{{ aliado.tipo }}</span>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="aliado-body">
+                    <div class="aliado-meta">
+                      <span class="aliado-type">{{ aliado.tipo }}</span>
+                      @if (aliado.fechaHorario) {
+                        <span class="aliado-schedule">{{ aliado.fechaHorario }}</span>
+                      }
+                    </div>
+
+                    <h3>{{ aliado.nombre }}</h3>
+
+                    @if (aliado.descripcion) {
+                      <p class="aliado-desc">{{ aliado.descripcion }}</p>
+                    }
+
+                    @if (aliado.tieneMenu) {
+                      <button
+                        type="button"
+                        class="btn-ver-mas-editorial"
+                        (click)="verProductosAliado(aliado)"
+                      >
+                        <span>Ver productos y precios</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+    </main>
+  }
+
+  <!-- Modal detalle de plato -->
+  @if (platoDetalle(); as plato) {
+    <div class="modal-backdrop" (click)="cerrarPlato()" role="dialog" aria-modal="true">
+      <div class="modal-card detail-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ plato.nombre }}</h3>
+          <button type="button" class="modal-close" (click)="cerrarPlato()" aria-label="Cerrar">×</button>
+        </div>
+
+        <div class="modal-body detail-body">
+          @if (plato.imagenUrl) {
+            <div class="detail-image-wrapper">
+              <img [src]="plato.imagenUrl" [alt]="plato.nombre" />
+            </div>
+          }
+          <div class="detail-meta">
+            <span class="detail-label">Precio</span>
+            <span class="price-pill lg">${{ plato.precio | number:'1.0-2' }}</span>
+          </div>
+          <p class="detail-text">{{ plato.descripcion || 'Sin descripción adicional.' }}</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal lista de productos del aliado -->
+  @if (aliadoModal(); as aliado) {
+    <div class="modal-backdrop" (click)="cerrarAliadoModal()" role="dialog" aria-modal="true">
+      <div class="modal-card list-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h3>Productos de {{ aliado.nombre }}</h3>
+            <p class="modal-subtitle">Haz clic en un producto para ver su foto y detalles.</p>
+          </div>
+          <button type="button" class="modal-close" (click)="cerrarAliadoModal()" aria-label="Cerrar">×</button>
+        </div>
+
+        <div class="modal-body">
+          @if (cargandoProductos()) {
+            <div class="editorial-state compact">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Cargando productos...</span>
+            </div>
+          } @else if (productosAliado().length === 0) {
+            <div class="editorial-state compact">
+              <p>Este aliado aún no tiene productos publicados.</p>
+            </div>
+          } @else {
+            <div class="productos-list">
+              @for (prod of productosAliado(); track prod.id) {
+                <button type="button" class="producto-row" (click)="verProductoDetalle(prod)">
+                  <div class="producto-info">
+                    <strong>{{ prod.nombre }}</strong>
+                    <span>{{ prod.descripcion || 'Ver detalles' }}</span>
+                  </div>
+                  <span class="price-pill">${{ prod.precio | number:'1.0-2' }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal detalle de producto de aliado -->
+  @if (productoDetalle(); as prod) {
+    <div class="modal-backdrop top-modal" (click)="cerrarProductoDetalle()" role="dialog" aria-modal="true">
+      <div class="modal-card detail-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ prod.nombre }}</h3>
+          <button type="button" class="modal-close" (click)="cerrarProductoDetalle()" aria-label="Cerrar">×</button>
+        </div>
+
+        <div class="modal-body detail-body">
+          @if (prod.imagenUrl) {
+            <div class="detail-image-wrapper">
+              <img [src]="prod.imagenUrl" [alt]="prod.nombre" />
+            </div>
+          }
+          <div class="detail-meta">
+            <span class="detail-label">Precio</span>
+            <span class="price-pill lg">${{ prod.precio | number:'1.0-2' }}</span>
+          </div>
+          <p class="detail-text">{{ prod.descripcion || 'Sin descripción adicional.' }}</p>
+        </div>
+      </div>
+    </div>
+  }
+</div>
