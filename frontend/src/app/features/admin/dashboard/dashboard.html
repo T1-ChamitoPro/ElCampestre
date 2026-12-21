@@ -1,0 +1,28 @@
+<p>dashboard works!</p>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>El Campestre</h2>
+      <span class="role-badge">Panel Admin</span>
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/admin/sedes" routerLinkActive="active">Sedes</a>
+      <a routerLink="/admin/menu" routerLinkActive="active">Menú</a>
+      <a routerLink="/admin/aliados" routerLinkActive="active">Aliados</a>
+      <a routerLink="/admin/perfil" routerLinkActive="active">Perfil</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p class="admin-name">{{ adminNombre() }}</p>
+      <a routerLink="/" class="public-link">← Ver sitio público</a>
+      <button type="button" class="logout-btn" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

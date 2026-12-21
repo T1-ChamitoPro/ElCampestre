@@ -5,3 +5,4 @@ export * from './sede-request.dto';
 export * from './menu-request.dto';
 export * from './aliado-request.dto';
 export * from './aliado-producto-request.dto';
+export * from './login-response.dto';

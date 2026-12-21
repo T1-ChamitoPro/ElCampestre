@@ -1,0 +1,86 @@
+<div class="page-header">
+  <div>
+    <h1>Mi Perfil</h1>
+    <p class="subtitle">Información de tu cuenta y seguridad</p>
+  </div>
+</div>
+
+@if (mensaje(); as msg) {
+  <div class="alert" [class.ok]="msg.tipo === 'ok'" [class.error]="msg.tipo === 'error'">
+    {{ msg.texto }}
+  </div>
+}
+
+<div class="grid-layout">
+  <!-- Información de la cuenta -->
+  <section class="card">
+    <h3>Datos del administrador</h3>
+
+    @if (cargando()) {
+      <p class="empty-state">Cargando perfil...</p>
+    } @else if (perfil(); as p) {
+      <div class="info-list">
+        <div class="info-item">
+          <span class="info-label">Nombre</span>
+          <span class="info-value">{{ p.nombre }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Correo electrónico</span>
+          <span class="info-value">{{ p.email }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Rol</span>
+          <span class="role-badge">{{ p.rol }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">Miembro desde</span>
+          <span class="info-value">{{ p.creadoEn | date:'mediumDate' }}</span>
+        </div>
+      </div>
+    } @else {
+      <p class="empty-state">No hay datos disponibles.</p>
+    }
+  </section>
+
+  <!-- Cambio de contraseña -->
+  <section class="card">
+    <h3>Cambiar contraseña</h3>
+
+    <form [formGroup]="form" (ngSubmit)="cambiarPassword()">
+      <div class="field">
+        <label for="passwordActual">Contraseña actual *</label>
+        <input
+          id="passwordActual"
+          type="password"
+          formControlName="passwordActual"
+          placeholder="••••••••"
+        />
+        @if (form.controls.passwordActual.touched && form.controls.passwordActual.invalid) {
+          <small class="error-text">La contraseña actual es obligatoria</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="passwordNueva">Nueva contraseña *</label>
+        <input
+          id="passwordNueva"
+          type="password"
+          formControlName="passwordNueva"
+          placeholder="Mínimo 6 caracteres"
+        />
+        @if (form.controls.passwordNueva.touched && form.controls.passwordNueva.hasError('required')) {
+          <small class="error-text">La nueva contraseña es obligatoria</small>
+        } @else if (form.controls.passwordNueva.touched && form.controls.passwordNueva.hasError('minlength')) {
+          <small class="error-text">Debe tener al menos 6 caracteres</small>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="guardando()">
+        {{ guardando() ? 'Actualizando...' : 'Actualizar contraseña' }}
+      </button>
+    </form>
+  </section>
+</div>
