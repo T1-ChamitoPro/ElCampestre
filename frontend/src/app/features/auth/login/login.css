@@ -1,100 +1,341 @@
-.login-container {
+/* Estructura principal en pantalla partida */
+.login-page {
+  display: flex;
   min-height: 100vh;
+  width: 100%;
+  background-color: #ffffff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1e293b;
+}
+
+/* ---------- LADO IZQUIERDO ---------- */
+.login-visual {
+  position: relative;
+  flex: 1.05;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(2.5rem, 5vw, 5rem);
+  background-image: url('/assets/images/campestre-hero.jpg');
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.visual-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    rgba(29, 78, 137, 0.55) 0%,
+    rgba(45, 106, 79, 0.72) 100%
+  );
+  backdrop-filter: blur(2px);
+}
+
+.visual-content {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+  color: #ffffff;
+}
+
+.brand-badge {
+  display: inline-block;
+  padding: 0.38rem 0.9rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.visual-content h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.6rem, 4.5vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.visual-tagline {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- LADO DERECHO: Aprovecha el 100% del alto y ancho ---------- */
+.login-form-side {
+  flex: 1.1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(2.25rem, 6vw, 5.5rem);
+  background-color: #ffffff;
+}
+
+/* Barra superior */
+.side-topbar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background-color: #0b1020;
-  padding: 1rem;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-
-.login-card {
+  justify-content: space-between;
   width: 100%;
-  max-width: 400px;
-  background-color: #131b31;
-  border: 1px solid #243055;
-  border-radius: 12px;
-  padding: 2rem;
-  color: #f1f5f9;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
 }
 
-h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.5rem;
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #64748b;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.back-link svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.2s ease;
+}
+
+.back-link:hover {
+  color: #3b82a6;
+}
+
+.back-link:hover svg {
+  transform: translateX(-3px);
+}
+
+.role-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+/* Bloque central amplio (sin tarjeta, sin verse apretado) */
+.form-main {
+  width: 100%;
+  max-width: 540px;
+  margin: auto 0;
+  padding: 2.5rem 0;
+}
+
+.login-header h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.1rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #0f172a;
 }
 
 .subtitle {
-  margin: 0 0 1.5rem;
-  color: #94a3b8;
-  font-size: 0.9rem;
+  margin: 0 0 2.75rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #64748b;
+  max-width: 460px;
+}
+
+/* Alerta de error */
+.error-box {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 1.75rem;
+  font-size: 0.92rem;
+  color: #991b1b;
+  background-color: #fef2f2;
+  border-left: 3px solid #ef4444;
+  border-radius: 6px;
+}
+
+.error-box svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Formulario más abierto y estilizado */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.9rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 1.1rem;
+  gap: 0.5rem;
 }
 
-label {
-  font-size: 0.85rem;
-  color: #cbd5e1;
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-input {
-  padding: 0.7rem 0.85rem;
-  border-radius: 8px;
-  border: 1px solid #334155;
-  background-color: #0f172a;
-  color: #f8fafc;
-  outline: none;
+.input-icon {
+  position: absolute;
+  left: 1rem;
+  width: 19px;
+  height: 19px;
+  color: #94a3b8;
+  pointer-events: none;
+  z-index: 2;
+  transition: color 0.2s ease;
 }
 
-input:focus {
-  border-color: #00ff19;
-}
-
-button {
+.input-wrapper input {
   width: 100%;
-  padding: 0.75rem;
-  border: none;
-  border-radius: 8px;
-  background-color: #00ff19;
-  color: #000f4f;
-  font-weight: 700;
-  cursor: pointer;
-  margin-top: 0.5rem;
+  padding: 0.95rem 1.15rem 0.95rem 2.95rem;
+  font-size: 0.98rem;
+  color: #0f172a;
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  outline: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.input-wrapper input::placeholder {
+  color: #94a3b8;
 }
 
-.error-box {
-  background-color: rgba(239, 68, 68, 0.15);
-  border: 1px solid #ef4444;
-  color: #fca5a5;
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-  font-size: 0.85rem;
+.input-wrapper input:hover {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+}
+
+.input-wrapper input:focus {
+  background-color: #ffffff;
+  border-color: #6ea8d9;
+  box-shadow: 0 0 0 4px rgba(110, 168, 217, 0.16);
+}
+
+.input-wrapper:focus-within .input-icon {
+  color: #4a8cc7;
+}
+
+/* Elimina el bloque azul/cuadrado del autocompletado de Chrome y Edge */
+.input-wrapper input:-webkit-autofill,
+.input-wrapper input:-webkit-autofill:hover,
+.input-wrapper input:-webkit-autofill:focus,
+.input-wrapper input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #0f172a;
+}
+
+.input-wrapper input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 4px rgba(110, 168, 217, 0.16) !important;
+}
+
+/* Estado de error */
+.field.has-error .input-wrapper input {
+  border-color: #f87171;
+  background-color: #fffafa;
+}
+
+.field.has-error .input-icon {
+  color: #ef4444;
 }
 
 .error-text {
-  color: #f87171;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
+  color: #dc2626;
 }
 
-.back-link {
-  display: block;
-  text-align: center;
-  margin-top: 1.25rem;
-  color: #94a3b8;
-  text-decoration: none;
+/* Botón principal estilizado */
+.btn-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  padding: 1.05rem 1.6rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #134e3a;
+  background: linear-gradient(135deg, #b8e6cf 0%, #98d4e8 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-arrow {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.2s ease;
+}
+
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -8px rgba(74, 140, 199, 0.42);
+}
+
+.btn-submit:hover:not(:disabled) .btn-arrow {
+  transform: translateX(4px);
+}
+
+.btn-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Spinner */
+.spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgba(19, 78, 58, 0.25);
+  border-top-color: #134e3a;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Barra inferior */
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 1.25rem;
+  border-top: 1px solid #f1f5f9;
   font-size: 0.85rem;
+  color: #94a3b8;
 }
 
-.back-link:hover {
-  color: #f8fafc;
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .login-visual {
+    display: none;
+  }
+
+  .login-form-side {
+    padding: 1.75rem 1.5rem;
+  }
+
+  .role-tag {
+    display: none;
+  }
 }

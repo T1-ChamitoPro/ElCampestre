@@ -18,6 +18,7 @@ export class Menu implements OnInit {
   sedes = signal<Sede[]>([]);
   sedeSeleccionadaId = signal<string>('');
   platos = signal<MenuModel[]>([]);
+  platoSeleccionado = signal<MenuModel | null>(null);
 
   cargando = signal(false);
   guardando = signal(false);
@@ -51,6 +52,7 @@ export class Menu implements OnInit {
   seleccionarSede(sedeId: string): void {
     this.sedeSeleccionadaId.set(sedeId);
     this.form.patchValue({ sedeId });
+    this.cerrarDetalle();
     this.cancelarEdicion();
     this.cargarPlatos(sedeId);
   }
@@ -68,6 +70,14 @@ export class Menu implements OnInit {
         this.mostrarMensaje('error', 'Error al cargar el menú de esta sede.');
       }
     });
+  }
+
+  verDetalle(plato: MenuModel): void {
+    this.platoSeleccionado.set(plato);
+  }
+
+  cerrarDetalle(): void {
+    this.platoSeleccionado.set(null);
   }
 
   guardar(): void {
@@ -114,6 +124,9 @@ export class Menu implements OnInit {
 
     this.adminService.eliminarPlato(id).subscribe({
       next: () => {
+        if (this.platoSeleccionado()?.id === id) {
+          this.cerrarDetalle();
+        }
         this.mostrarMensaje('ok', 'Plato eliminado.');
         this.cargarPlatos(this.sedeSeleccionadaId());
       },
