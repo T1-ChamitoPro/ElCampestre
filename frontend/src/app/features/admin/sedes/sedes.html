@@ -1,0 +1,103 @@
+<div class="page-header">
+  <div>
+    <h1>Gestión de Sedes</h1>
+    <p class="subtitle">Administra las sucursales del restaurante, sus horarios y estado</p>
+  </div>
+</div>
+
+@if (mensaje(); as msg) {
+  <div class="alert" [class.ok]="msg.tipo === 'ok'" [class.error]="msg.tipo === 'error'">
+    {{ msg.texto }}
+  </div>
+}
+
+<div class="grid-layout">
+  <!-- Formulario -->
+  <section class="card">
+    <h3>{{ editandoId() ? 'Editar sede' : 'Nueva sede' }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="field">
+        <label for="nombre">Nombre de la sede *</label>
+        <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Sede Norte" />
+        @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+          <small class="error-text">El nombre es obligatorio</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="direccion">Dirección</label>
+        <input id="direccion" type="text" formControlName="direccion" placeholder="Ej. Calle 12 #34-56" />
+      </div>
+
+      <div class="field">
+        <label for="horario">Horario</label>
+        <textarea
+          id="horario"
+          rows="2"
+          formControlName="horario"
+          placeholder="Ej. Lun - Dom: 12:00 PM - 10:00 PM"
+        ></textarea>
+      </div>
+
+      <label class="checkbox-field">
+        <input type="checkbox" formControlName="activo" />
+        <span>Sede activa (visible para el público)</span>
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : (editandoId() ? 'Actualizar' : 'Crear sede') }}
+        </button>
+        @if (editandoId()) {
+          <button type="button" class="btn-secondary" (click)="cancelarEdicion()">
+            Cancelar
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <!-- Lista de sedes -->
+  <section class="card">
+    <h3>Sedes registradas ({{ sedes().length }})</h3>
+
+    @if (cargando()) {
+      <p class="empty-state">Cargando sedes...</p>
+    } @else if (sedes().length === 0) {
+      <p class="empty-state">No hay sedes registradas aún.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Dirección</th>
+              <th>Horario</th>
+              <th>Estado</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sede of sedes(); track sede.id) {
+              <tr>
+                <td class="sede-nombre">{{ sede.nombre }}</td>
+                <td class="sede-info">{{ sede.direccion || '—' }}</td>
+                <td class="sede-info">{{ sede.horario || '—' }}</td>
+                <td>
+                  <span class="badge" [class.activa]="sede.activo" [class.inactiva]="!sede.activo">
+                    {{ sede.activo ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </td>
+                <td class="text-right row-actions">
+                  <button type="button" class="btn-edit" (click)="editar(sede)">Editar</button>
+                  <button type="button" class="btn-delete" (click)="eliminar(sede.id)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

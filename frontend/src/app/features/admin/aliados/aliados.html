@@ -1,0 +1,226 @@
+<div class="page-header">
+  <div>
+    <h1>Gestión de Aliados</h1>
+    <p class="subtitle">Administra aliados de consumo o servicio y sus productos con precios</p>
+  </div>
+
+  @if (sedes().length > 0) {
+    <div class="sede-selector">
+      <label for="filtro-sede">Sede:</label>
+      <select
+        id="filtro-sede"
+        [value]="sedeSeleccionadaId()"
+        (change)="seleccionarSede($any($event.target).value)"
+      >
+        @for (sede of sedes(); track sede.id) {
+          <option [value]="sede.id">{{ sede.nombre }}</option>
+        }
+      </select>
+    </div>
+  }
+</div>
+
+@if (mensaje(); as msg) {
+  <div class="alert" [class.ok]="msg.tipo === 'ok'" [class.error]="msg.tipo === 'error'">
+    {{ msg.texto }}
+  </div>
+}
+
+<div class="grid-layout">
+  <!-- Formulario Aliado -->
+  <section class="card">
+    <h3>{{ editandoAliadoId() ? 'Editar aliado' : 'Nuevo aliado' }}</h3>
+
+    <form [formGroup]="aliadoForm" (ngSubmit)="guardarAliado()">
+      <div class="field">
+        <label for="sedeId">Sede</label>
+        <select id="sedeId" formControlName="sedeId">
+          <option value="" disabled>Selecciona una sede</option>
+          @for (sede of sedes(); track sede.id) {
+            <option [value]="sede.id">{{ sede.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Bar La Terraza" />
+      </div>
+
+      <div class="field">
+        <label for="tipo">Tipo *</label>
+        <select id="tipo" formControlName="tipo">
+          <option value="CONSUMO">CONSUMO (comida / bebida)</option>
+          <option value="SERVICIO">SERVICIO (entretenimiento / otros)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fechaHorario">Fecha / Horario</label>
+        <input id="fechaHorario" type="text" formControlName="fechaHorario" placeholder="Ej. Vie - Dom: 6 PM - 12 AM" />
+      </div>
+
+      <div class="field">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" rows="2" formControlName="descripcion" placeholder="Detalles del aliado..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="imagenUrl">URL de imagen</label>
+        <input id="imagenUrl" type="url" formControlName="imagenUrl" placeholder="https://..." />
+      </div>
+
+      <label class="checkbox-field">
+        <input type="checkbox" formControlName="tieneMenu" />
+        <span>Tiene menú / lista de productos</span>
+      </label>
+
+      <label class="checkbox-field">
+        <input type="checkbox" formControlName="activo" />
+        <span>Activo (visible al público)</span>
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="guardandoAliado() || sedes().length === 0">
+          {{ guardandoAliado() ? 'Guardando...' : (editandoAliadoId() ? 'Actualizar' : 'Agregar aliado') }}
+        </button>
+        @if (editandoAliadoId()) {
+          <button type="button" class="btn-secondary" (click)="cancelarEdicionAliado()">Cancelar</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <!-- Lista de Aliados -->
+  <section class="card">
+    <h3>Aliados registrados ({{ aliados().length }})</h3>
+
+    @if (cargando()) {
+      <p class="empty-state">Cargando aliados...</p>
+    } @else if (aliados().length === 0) {
+      <p class="empty-state">No hay aliados registrados para esta sede.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Menú</th>
+              <th>Estado</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (aliado of aliados(); track aliado.id) {
+              <tr>
+                <td class="item-nombre">{{ aliado.nombre }}</td>
+                <td>{{ aliado.tipo }}</td>
+                <td>
+                  @if (aliado.tieneMenu) {
+                    <button type="button" class="btn-products" (click)="verProductos(aliado)">
+                      Productos
+                    </button>
+                  } @else {
+                    <span class="muted">No</span>
+                  }
+                </td>
+                <td>
+                  <span class="badge" [class.activa]="aliado.activo" [class.inactiva]="!aliado.activo">
+                    {{ aliado.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td class="text-right row-actions">
+                  <button type="button" class="btn-edit" (click)="editarAliado(aliado)">Editar</button>
+                  <button type="button" class="btn-delete" (click)="eliminarAliado(aliado.id)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Panel de Productos del Aliado seleccionado -->
+@if (aliadoSeleccionado(); as aliado) {
+  <section class="card products-panel">
+    <div class="products-header">
+      <div>
+        <h3>Productos de: <span class="accent">{{ aliado.nombre }}</span></h3>
+        <p class="subtitle">Gestiona los productos y precios que ofrece este aliado</p>
+      </div>
+      <button type="button" class="btn-secondary" (click)="cerrarProductos()">Cerrar panel</button>
+    </div>
+
+    <div class="grid-layout">
+      <form [formGroup]="productoForm" (ngSubmit)="guardarProducto()" class="sub-form">
+        <h4>{{ editandoProductoId() ? 'Editar producto' : 'Nuevo producto' }}</h4>
+
+        <div class="field">
+          <label for="prod-nombre">Nombre *</label>
+          <input id="prod-nombre" type="text" formControlName="nombre" placeholder="Ej. Cóctel de la casa" />
+        </div>
+
+        <div class="field">
+          <label for="prod-precio">Precio *</label>
+          <input id="prod-precio" type="number" step="0.01" min="0" formControlName="precio" />
+        </div>
+
+        <div class="field">
+          <label for="prod-desc">Descripción</label>
+          <textarea id="prod-desc" rows="2" formControlName="descripcion"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="prod-img">URL de imagen</label>
+          <input id="prod-img" type="url" formControlName="imagenUrl" placeholder="https://..." />
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" [disabled]="guardandoProducto()">
+            {{ guardandoProducto() ? 'Guardando...' : (editandoProductoId() ? 'Actualizar' : 'Agregar producto') }}
+          </button>
+          @if (editandoProductoId()) {
+            <button type="button" class="btn-secondary" (click)="cancelarEdicionProducto()">Cancelar</button>
+          }
+        </div>
+      </form>
+
+      <div>
+        @if (cargandoProductos()) {
+          <p class="empty-state">Cargando productos...</p>
+        } @else if (productos().length === 0) {
+          <p class="empty-state">Este aliado aún no tiene productos registrados.</p>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Descripción</th>
+                  <th>Precio</th>
+                  <th class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (prod of productos(); track prod.id) {
+                  <tr>
+                    <td class="item-nombre">{{ prod.nombre }}</td>
+                    <td class="muted">{{ prod.descripcion || '—' }}</td>
+                    <td class="item-precio">${{ prod.precio | number:'1.0-2' }}</td>
+                    <td class="text-right row-actions">
+                      <button type="button" class="btn-edit" (click)="editarProducto(prod)">Editar</button>
+                      <button type="button" class="btn-delete" (click)="eliminarProducto(prod.id)">Eliminar</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}
