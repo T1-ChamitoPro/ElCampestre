@@ -4,7 +4,6 @@
   color: #1e293b;
 }
 
-/* ---------- Encabezado ---------- */
 .page-header {
   display: flex;
   align-items: flex-end;
@@ -94,7 +93,6 @@
   color: #475569;
 }
 
-/* ---------- Alertas ---------- */
 .alert {
   display: flex;
   align-items: center;
@@ -124,17 +122,16 @@
   color: #991b1b;
 }
 
-/* ---------- Grid principal ---------- */
 .grid-layout {
   display: grid;
-  grid-template-columns: minmax(320px, 380px) 1fr;
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
   gap: 1.75rem;
   align-items: start;
 }
 
 @media (max-width: 1024px) {
   .grid-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .page-header {
@@ -143,8 +140,10 @@
   }
 }
 
-/* ---------- Paneles blancos ---------- */
 .panel {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
@@ -169,7 +168,6 @@
   color: #64748b;
 }
 
-/* ---------- Formulario ---------- */
 .field {
   display: flex;
   flex-direction: column;
@@ -239,7 +237,48 @@
   font-size: 0.78rem;
 }
 
-/* ---------- Botones del formulario ---------- */
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 110px;
+  padding: 0.9rem;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  color: #64748b;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dropzone:hover,
+.dropzone.dragging {
+  border-color: #52b788;
+  background-color: #ecfdf5;
+  color: #166534;
+}
+
+.dropzone svg {
+  width: 28px !important;
+  height: 28px !important;
+  flex-shrink: 0;
+}
+
+.dropzone p {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dropzone small {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
 .actions {
   display: flex;
   gap: 0.65rem;
@@ -290,9 +329,10 @@
   border-color: #cbd5e1;
 }
 
-/* ---------- Tabla ---------- */
 .table-wrapper {
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -359,7 +399,6 @@ tbody tr:last-child td {
   font-size: 0.85rem;
 }
 
-/* ---------- Acciones de fila ---------- */
 .text-right {
   text-align: right;
 }
@@ -407,7 +446,6 @@ tbody tr:last-child td {
   background-color: #fee2e2;
 }
 
-/* ---------- Modal de detalle del plato ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -489,17 +527,23 @@ tbody tr:last-child td {
 
 .detail-image-wrapper {
   width: 100%;
-  height: 240px;
+  min-height: 160px;
+  max-height: 260px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid #e2e8f0;
   background-color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .detail-image-wrapper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 260px;
+  object-fit: contain;
   display: block;
 }
 
@@ -611,7 +655,6 @@ tbody tr:last-child td {
   }
 }
 
-/* ---------- Estados vacíos y spinner ---------- */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -657,5 +700,85 @@ tbody tr:last-child td {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
+    gap: 0.75rem;
+  }
+
+  .header-controls {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sede-selector {
+    justify-content: space-between;
+  }
+
+  .sede-selector select {
+    flex: 1;
+  }
+
+  .grid-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .panel {
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  .panel-header {
+    margin-bottom: 1rem;
+  }
+
+  .field {
+    margin-bottom: 0.75rem;
+    gap: 0.3rem;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.88rem;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  table {
+    min-width: 520px;
+  }
+
+  th,
+  td {
+    padding: 0.65rem 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
+
+  .modal-header,
+  .modal-body.detail-body,
+  .modal-footer {
+    padding: 1rem;
+  }
+
+  .detail-image-wrapper {
+    max-height: 240px;
+  }
+
+  .detail-image-wrapper img {
+    max-height: 240px;
   }
 }
