@@ -183,14 +183,14 @@
 
 /* --- Sede RÍO: Blanco Niebla & Verde Bosque --- */
 .split-half.half-rio {
-  background-color: #f6f8f5;
+  background-color: #dce3dc;
   color: #152920;
   align-items: flex-end;
   justify-content: flex-end;
 }
 
 .half-rio .split-bg-photo {
-  opacity: 0.22;
+  opacity: 0.35;
   filter: saturate(85%);
 }
 
@@ -201,9 +201,9 @@
 .half-rio .split-overlay {
   background: linear-gradient(
     315deg,
-    rgba(246, 248, 245, 0.92) 0%,
-    rgba(246, 248, 245, 0.55) 55%,
-    rgba(35, 75, 56, 0.12) 100%
+    rgba(210, 220, 212, 0.85) 0%,
+    rgba(210, 220, 212, 0.50) 55%,
+    rgba(35, 75, 56, 0.25) 100%
   );
 }
 
@@ -869,7 +869,8 @@
 
 .detail-image-wrapper {
   width: 100%;
-  max-height: 300px;
+  min-height: 180px;
+  max-height: 320px;
   border-radius: 6px;
   overflow: hidden;
   background-color: var(--accent-soft);
@@ -879,11 +880,14 @@
 }
 
 .detail-image-wrapper img {
-  width: 100%;
-  max-height: 300px;
-  object-fit: cover;
+  width: auto;          
+  height: auto;         
+  max-width: 100%;     
+  max-height: 320px;
+  object-fit: contain; 
   display: block;
 }
+
 
 .detail-meta {
   display: flex;
@@ -972,9 +976,19 @@
     flex-direction: column;
   }
 
+  .split-half {
+    padding: 2rem 1.5rem;
+  }
+
   .split-half.half-bar {
     border-right: none;
-    border-bottom: 1px solid rgba(217, 119, 54, 0.25);
+    border-bottom: 1px solid rgba(217, 119, 54, 0.3);
+    padding-bottom: 3.5rem; 
+  }
+
+  .split-half.half-rio {
+    padding-top: 3.5rem;    
+    padding-bottom: 4rem;   
   }
 
   .split-half:hover {
@@ -982,12 +996,50 @@
   }
 
   .split-center-title {
-    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    text-align: center;
+    pointer-events: none;
+    width: max-content;
+    max-width: 90%;
+    mix-blend-mode: normal;
   }
 
+  .brand-eyebrow-center {
+    display: inline-block;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #d97736;
+    margin-bottom: 0.55rem;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .split-center-title h1 {
+    margin: 0;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.65rem, 3vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ffffff;
+    mix-blend-mode: normal;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  }
+
+
   .split-admin-link {
-    bottom: 0.9rem;
-    color: #152920;
+    bottom: 1.15rem;
+    left: 1.5rem;
+    transform: none;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    color: #234b38;
     text-shadow: none;
   }
 
@@ -1005,3 +1057,4 @@
     padding: 1rem 1.25rem;
   }
 }
+
